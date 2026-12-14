@@ -7,12 +7,53 @@
   <title>Chat em tempo real</title>
   <link rel="icon" type="image/png" href="/img/favicon.ico">
   <%- vite(["css/app.css", "js/app.ts", "js/pages/chat.tsx"]) %>
+  <style>
+    body.chat-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #121212, #241035);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2.5rem 1rem;
+    }
+
+    .chat-page-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      width: 100%;
+    }
+
+    .chat-page-title {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #9333EA, #FF2D95, #FF8A50);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0 0.25rem;
+    }
+
+    .chat-page-subtitle {
+      color: #c4b5fd;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    #root {
+      width: 100%;
+      max-width: 1400px;
+    }
+  </style>
 </head>
 
-<body class="container py-5">
+<body class="chat-page">
 
-  <h1 class="text-primary mb-1">Chat em tempo real</h1>
-  <p class="text-muted mb-4">Sem login: escolha um nome e entre na sala.</p>
+  <div class="chat-page-header">
+    <h1 class="chat-page-title">Chat em tempo real</h1>
+    <p class="chat-page-subtitle">Sem login: escolha um nome e entre na sala.</p>
+  </div>
 
   <%# O React se pendura aqui %>
   <div id="root"></div>

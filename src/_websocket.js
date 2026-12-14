@@ -17,11 +17,13 @@ program
     .description('Servidor WebSocket: segura as conexões dos clients e distribui eventos pelo RabbitMQ')
     .option('--exchange <exchange>', 'Nome do exchange fanout que este servidor assina')
     .option('--port <port>', 'Porta do servidor WebSocket')
+    .option('--results <results>', 'Nome do exchange fanout dos resultados dos workers')
     .parse(process.argv)
 
 const options = program.opts()
 const exchange = options.exchange || 'notifications'
 const port = Number(options.port || 3001)
+const results = options.results || 'results'
 
 const events = await loadEvents(path.join(__dirname, 'app', 'Events'))
 
@@ -65,6 +67,21 @@ await rabbit.subscribe(exchange, (event, payload) => {
     // A lista de presença das réplicas é só informação de conexão: não vai direto para a tela
     if (event === 'presence:instance') {
         presence.receive(payload)
+        return
+    }
+
+    if (payload?.room) {
+        io.to(payload.room).emit(event, payload)
+        return
+    }
+
+    io.emit(event, payload)
+})
+
+// Resultados dos workers: o ProcessChatImageJob publica aqui; cada websocket entrega à sua sala
+await rabbit.subscribe(results, (event, payload) => {
+    if (payload?.room) {
+        io.to(payload.room).emit(event, payload)
         return
     }
 

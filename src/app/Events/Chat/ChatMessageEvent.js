@@ -17,11 +17,16 @@ export default createEvent({
             return
         }
 
-        const name = String(payload?.name ?? '').trim() || 'anônimo'
+        const name = context.socket.data.name
+        const room = context.socket.data.room
+
+        if (!name || !room) {
+            return
+        }
         const message = text.slice(0, 500)
         const sentAt = Date.now()
 
-        await context.notify('chat:message', { name, text: message, sentAt })
+        await context.notify('chat:message', { senderId: context.socket.id, name, room, text: message, sentAt })
 
         // Gravar no banco não é trabalho do websocket: entrega o job à fila save-message e segue
         await SaveMessageJob.dispatch('save-message', { ip: ipOf(context.socket), name, message, sentAt })
