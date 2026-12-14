@@ -4,9 +4,9 @@
 
 **Professor:** Luan Lourenço
 
-**Aluna:** Denise Maider Batista de Macedo
-
-**RA:** 6325028
+Nome: Denise Maider Batista de Macedo
+RA: 6325028
+GitHub: https://github.com/Denisemayder
 
 **Branch:** `6325028-tf-09`
 
@@ -40,10 +40,9 @@ A aplicação utiliza `http://localhost:5173` e depende da API do curso em `http
 
 ## Testes realizados
 
-- Verificação do TypeScript.
-- Verificação do ESLint.
-- Teste de listagem e paginação.
-- Teste de atualização de tarefas.
-- Teste do filtro de pesquisa.
-- Teste de tratamento e recuperação de erros.
-- Teste do contador e do título da aba.
+- `npx tsc --noEmit -p tsconfig.app.json`: sem erros.
+- `npm run lint` (ESLint): sem erros.
+- `npm run build`: build concluído.
+- Busca por `any` no código: nenhuma ocorrência.
+- API do curso: `GET /users?page=1&limit=5`, `GET /users/1/tasks?page=1&limit=20` e `PUT /users/1/tasks/1` responderam corretamente, com CORS liberado para `http://localhost:5173`.
+- `npm run dev` servindo o app em `http://localhost:5173`.
