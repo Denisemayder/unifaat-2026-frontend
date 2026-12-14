@@ -19,6 +19,12 @@ server {
         return 404;
     }
 
+    # /stub_status é do nginx-exporter: na porta pública (a que o navegador usa) devolve 404, igual ao /metrics.
+    # Os números ficam no server interno abaixo, numa porta que não é publicada no host
+    location = /stub_status {
+        return 404;
+    }
+
     location / {
         autoindex on; # Mostra índice de arquivos se não encontrar o index
         try_files $uri.html $uri $uri/ @node; # Procura o arquivo estático => procura o diretório estático => senao vai para o bloco @node
@@ -47,4 +53,24 @@ server {
 
     }
 
+}
+
+# Server interno do stub_status: porta 8081 SEM "ports:" no compose, então o navegador nem chega aqui.
+# Só a rede interna do Docker (o nginx-exporter, na edge-network) lê as conexões e requisições do nginx
+server {
+    listen 8081;
+
+    location = /stub_status {
+        stub_status;          # conexões ativas, aceitas, tratadas e total de requisições do nginx
+        allow 127.0.0.1;      # o próprio container
+        allow 172.16.0.0/12;  # redes bridge do Docker
+        allow 10.0.0.0/8;
+        allow 192.168.0.0/16;
+        deny all;             # qualquer outro: 403
+        access_log off;       # a coleta a cada 5 s não polui o log
+    }
+
+    location / {
+        return 404;
+    }
 }

@@ -248,6 +248,7 @@ services:
       - public-volume:/var/www
       - ./aulas:/var/www/aulas
       - ./src/logs/nginx:/var/log/nginx
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro   # bind mount: editar o template não exige rebuild
     depends_on:
       - nodeweb-container
       - nodewebsocket-container
@@ -334,6 +335,23 @@ services:
       data-network:
         aliases:
           - prometheus_host
+
+  #NGINX EXPORTER: lê o stub_status do nginx (edge-network) e expõe /metrics para o Prometheus (data-network).
+  # Fica nas DUAS redes, como o Grafana. Sem "ports:": ninguém de fora precisa falar com ele
+  nginx-exporter-container:
+    image: nginx/nginx-prometheus-exporter:1.4.2
+    restart: unless-stopped
+    command:
+      - --nginx.scrape-uri=http://nginx-container:8081/stub_status
+    depends_on:
+      - nginx-container
+    networks:
+      edge-network:
+        aliases:
+          - nginxexporter_host
+      data-network:
+        aliases:
+          - nginxexporter_host
 
   #GRAFANA (só mostra): consulta o Prometheus (métricas) e o Postgres (as mensagens do chat). Nas DUAS redes
   grafana-container:
